@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create("user_external_auths", function (Blueprint $table) {
             $table->string('provider');
             $table->string('provider_account_id');
-            $table->foreignId('user_id');
+            $table->foreignId('user_id')->constrained();
 
             $table->primary(['user_id','provider']);
         });
@@ -25,6 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        //
+        Schema::dropIfExists('user_external_auths');
     }
 };
