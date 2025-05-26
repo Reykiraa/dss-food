@@ -90,6 +90,8 @@ new #[Layout('components.layouts.auth')] class extends Component {
                 {{ __('Create account') }}
             </flux:button>
         </div>
+
+        <x-auth.login-with-provider provider="google" />
     </form>
 
     <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600">

@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use Auth;
+use DB;
+
+use App\Models\User;
+use App\Models\UserExternalAuth;
 use Laravel\Socialite\Facades\Socialite;
 
 class OauthController extends Controller
@@ -14,7 +18,34 @@ class OauthController extends Controller
 
     public function providerCallback(string $provider)
     {
-        $user = Socialite::driver($provider)->user();
-        dd($user);
+        try {
+            $user = Socialite::driver($provider)->user();
+            try {
+                DB::beginTransaction();
+                $external_auth = UserExternalAuth::where(['provider' => $provider, 'provider_account_id' => $user->getId()])->firstOr(function () use ($provider, $user): UserExternalAuth {
+                    $new_user = User::create([
+                        'name' => $user->getName(),
+                        'email' => $user->getEmail(),
+                        'password' => ""
+                    ]);
+    
+                    return UserExternalAuth::create([
+                        'provider' => $provider,
+                        'provider_account_id' => $user->getId(),
+                        'user_id' => $new_user['id']
+                    ]);
+                });
+                DB::commit();
+    
+                Auth::login(User::first(['id' => $external_auth['user_id']]));
+                return redirect()->intended('/');
+            } catch (\Throwable $th) {
+                DB::rollBack();
+                return redirect()->back()->with('error', 'Failed to login with external provider (cause: bad user)');
+            }
+        } catch (\Throwable $th) {
+            return redirect()->back()->with('error', 'Failed to login with external provider (cause: failed provider login)');
+        }
+
     }
 }

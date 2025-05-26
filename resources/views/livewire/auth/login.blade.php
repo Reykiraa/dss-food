@@ -117,9 +117,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
             <flux:button variant="primary" type="submit" class="w-full">{{ __('Log in') }}</flux:button>
         </div>
 
-        <a href="{{ route('oauth.provider', ['provider' => 'google']) }}" class="flex items-center justify-end">
-            <flux:button variant="filled" type="button" class="w-full">{{ __('Log in with Google') }}</flux:button>
-        </a>
+        <x-auth.login-with-provider provider="google" />
     </form>
 
     @if (Route::has('register'))
