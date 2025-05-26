@@ -29,7 +29,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
 
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
+        if (!Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -48,7 +48,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
      */
     protected function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        if (!RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
         }
 
@@ -69,61 +69,98 @@ new #[Layout('components.layouts.auth')] class extends Component {
      */
     protected function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->email).'|'.request()->ip());
+        return Str::transliterate(Str::lower($this->email) . '|' . request()->ip());
     }
 }; ?>
 
-<div class="flex flex-col gap-6">
-    <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
+<body class="bg-[#532E1C] flex items-center justify-center py-12 px-4">
+    <div class="bg-white rounded-2xl shadow-lg overflow-hidden flex w-full max-w-7xl">
+        <!-- LEFT SIDE (LOGIN) -->
+        <div class="w-full md:w-1/2 p-8 flex flex-col justify-center">
+            <!-- Logo -->
+            <div class="flex justify-center mb-4">
+                <img src="{{ asset('google.jpg') }}" alt="Logo" class="h-12">
+            </div>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="text-center" :status="session('status')" />
+            <!-- Headline -->
+            <h1 class="text-3xl font-bold text-center mb-2 text-[#532E1C]">
+                Welcome Back!
+            </h1>
+            <p class="text-center text-gray-600 mb-6">
+                Log in to your account
+            </p>
 
-    <form wire:submit="login" class="flex flex-col gap-6">
-        <!-- Email Address -->
-        <flux:input
-            wire:model="email"
-            :label="__('Email address')"
-            type="email"
-            required
-            autofocus
-            autocomplete="email"
-            placeholder="email@example.com"
-        />
+            <!-- Session Status -->
+            <x-auth-session-status class="text-center mb-4" :status="session('status')" />
 
-        <!-- Password -->
-        <div class="relative">
-            <flux:input
-                wire:model="password"
-                :label="__('Password')"
-                type="password"
-                required
-                autocomplete="current-password"
-                :placeholder="__('Password')"
-                viewable
-            />
+            <!-- Login Form -->
+            <form wire:submit="login" class="flex flex-col gap-4">
+                <flux:input wire:model="email" :label="__('Email address')" type="email" required autofocus
+                    autocomplete="email" placeholder="email@example.com" />
+                <flux:input wire:model="password" :label="__('Password')" type="password" required
+                    autocomplete="current-password" :placeholder="__('Password')" viewable />
 
-            @if (Route::has('password.request'))
-                <flux:link class="absolute end-0 top-0 text-sm" :href="route('password.request')" wire:navigate>
-                    {{ __('Forgot your password?') }}
-                </flux:link>
+                <div class="flex items-center justify-between">
+                    <flux:checkbox wire:model="remember" :label="__('Remember me')" />
+                    @if (Route::has('password.request'))
+                        <a href="{{ route('password.request') }}" class="text-sm text-[#532E1C] hover:underline">
+                            Forgot your password?
+                        </a>
+                    @endif
+                </div>
+
+                <flux:button variant="primary" type="submit" class="w-full bg-[#532E1C] hover:bg-[#6b3a24] text-white">
+                    Log in
+                </flux:button>
+            </form>
+
+            <!-- Divider -->
+            <div class="my-6 flex items-center">
+                <hr class="flex-grow border-gray-300">
+                <span class="px-2 text-sm text-gray-500">or continue with</span>
+                <hr class="flex-grow border-gray-300">
+            </div>
+
+            <!-- Google Login Button -->
+            <x-auth.login-with-provider provider="google" />
+
+            <!-- Register Link -->
+            @if (Route::has('register'))
+                <p class="mt-4 text-center text-sm text-gray-600">
+                    Don't have an account?
+                    <a href="{{ route('register') }}" class="text-[#532E1C] hover:underline">Sign up</a>
+                </p>
             @endif
         </div>
 
-        <!-- Remember Me -->
-        <flux:checkbox wire:model="remember" :label="__('Remember me')" />
-
-        <div class="flex items-center justify-end">
-            <flux:button variant="primary" type="submit" class="w-full">{{ __('Log in') }}</flux:button>
+        <!-- RIGHT SIDE (SLIDER INSIDE CARD) -->
+        <div class="hidden md:block w-1/2 relative">
+            <div id="slider" class="w-full h-full aspect-[16/9] bg-cover bg-center transition-opacity duration-700 rounded-r-2xl"
+                style="background-image: url('{{ asset('fried-rice.jpg') }}');">
+                <div class="absolute inset-0 bg-black bg-opacity-40 rounded-r-2xl"></div>
+            </div>
         </div>
+    </div>
+</body>
 
-        <x-auth.login-with-provider provider="google" />
-    </form>
 
-    @if (Route::has('register'))
-        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600">
-            {{ __('Don\'t have an account?') }}
-            <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
-        </div>
-    @endif
-</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const images = [
+            '{{ asset('fried-rice.jpg') }}',
+            '{{ asset('chicken-lava.jpg') }}',
+            '{{ asset('geprek.jpg') }}'
+        ];
+        let index = 0;
+        const slider = document.getElementById('slider');
+
+        setInterval(() => {
+            index = (index + 1) % images.length;
+            slider.style.opacity = 0;
+            setTimeout(() => {
+                slider.style.backgroundImage = `url(${images[index]})`;
+                slider.style.opacity = 1;
+            }, 300);
+        }, 4000);
+    });
+</script>

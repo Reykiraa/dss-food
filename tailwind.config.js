@@ -21,4 +21,10 @@ export default {
     darkMode: 'false',
 
     plugins: [forms, typography],
+
+    safelist: [
+        'bg-[#532E1C]',
+        'hover:bg-[#6b3a24]',
+        'text-[#532E1C]',
+    ]
 };
