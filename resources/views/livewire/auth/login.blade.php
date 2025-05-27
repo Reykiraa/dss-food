@@ -79,7 +79,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
         <div class="w-full md:w-1/2 p-8 flex flex-col justify-center">
             <!-- Logo -->
             <div class="flex justify-center mb-4">
-                <img src="{{ asset('google.jpg') }}" alt="Logo" class="h-12">
+                <img src="{{ asset('icons/google.jpg') }}" alt="Logo" class="h-12">
             </div>
 
             <!-- Headline -->
@@ -147,9 +147,9 @@ new #[Layout('components.layouts.auth')] class extends Component {
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const images = [
-            '{{ asset('fried-rice.jpg') }}',
-            '{{ asset('chicken-lava.jpg') }}',
-            '{{ asset('geprek.jpg') }}'
+            '{{ asset('assets/fried-rice.jpg') }}',
+            '{{ asset('assets/penyet.jpg') }}',
+            '{{ asset('assets/geprek.jpg') }}'
         ];
         let index = 0;
         const slider = document.getElementById('slider');
