@@ -23,7 +23,7 @@ export default {
     plugins: [forms, typography],
 
     safelist: [
-        'bg-[#532E1C]',
+        'bg-[#E8E3ED]',
         'hover:bg-[#6b3a24]',
         'text-[#532E1C]',
     ]

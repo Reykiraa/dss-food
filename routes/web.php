@@ -17,6 +17,11 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
     Volt::route('settings/password', 'settings.password')->name('settings.password');
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
+
+    // Route baru untuk halaman input pengguna
+    Route::get('/user-input', function () {
+        return view('user-input');
+    })->name('user.input');
 });
 
 require __DIR__.'/auth.php';
