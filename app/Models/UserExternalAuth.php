@@ -7,13 +7,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class UserExternalAuth extends Model
 {
-    protected $fillables = [
+    protected $fillable = [
         'provider',
         'provider_account_id',
         'user_id'
     ];
 
-    public function user(): HasOne {
+    public function user(): HasOne
+    {
         return $this->hasOne(User::class);
     }
 }

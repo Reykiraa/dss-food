@@ -3,11 +3,16 @@
 namespace App\Http\Controllers;
 
 use Auth;
+use Carbon\Carbon;
 use DB;
 
 use App\Models\User;
 use App\Models\UserExternalAuth;
+use Hash;
+use Illuminate\Support\Facades\Password;
 use Laravel\Socialite\Facades\Socialite;
+use Log;
+use Session;
 
 class OauthController extends Controller
 {
@@ -26,7 +31,7 @@ class OauthController extends Controller
                     $new_user = User::create([
                         'name' => $user->getName(),
                         'email' => $user->getEmail(),
-                        'password' => ""
+                        'password' => $user->getId()
                     ]);
     
                     return UserExternalAuth::create([
@@ -37,14 +42,35 @@ class OauthController extends Controller
                 });
                 DB::commit();
     
-                Auth::login(User::first(['id' => $external_auth['user_id']]));
-                return redirect()->intended('/');
+                // Corrected: Use User::find() to retrieve the user by ID
+                $authenticatedUser = User::find($external_auth->user_id);
+
+                if ($authenticatedUser instanceof User) {
+                    if (Hash::check($user->getId(), $authenticatedUser->password)) {
+                        $token = Password::getRepository()->create($authenticatedUser);
+
+                        return redirect()->route('password.reset', [
+                            'token' => $token,
+                            'email' => $user->email
+                        ]);
+                    }
+
+                    Auth::login($authenticatedUser);
+                    Session::regenerate();
+
+                    return redirect()->route('dashboard');
+                } else {
+                    // This case should ideally not happen if the above logic is sound
+                    Log::error("User not found after external authentication for user_id: {$external_auth->user_id}");
+                    return redirect()->route('login')->with('error', 'Failed to login with external provider (cause: user not found after linking)');
+                }
             } catch (\Throwable $th) {
                 DB::rollBack();
-                return redirect()->back()->with('error', 'Failed to login with external provider (cause: bad user)');
+                dd($th);
+                return redirect()->route('login')->with('status', 'Failed to login with external provider (cause: bad user)');
             }
         } catch (\Throwable $th) {
-            return redirect()->back()->with('error', 'Failed to login with external provider (cause: failed provider login)');
+            return redirect()->route('login')->with('status', 'Failed to login with external provider (cause: invalid login)');
         }
 
     }

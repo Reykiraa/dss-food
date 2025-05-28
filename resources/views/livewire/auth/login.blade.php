@@ -129,7 +129,8 @@ new #[Layout('components.layouts.auth')] class extends Component {
 
     <!-- RIGHT SIDE (SLIDER INSIDE CARD) -->
     <div class="hidden md:block w-1/2 relative">
-        <div id="slider" class="w-full h-full aspect-[16/9] bg-cover bg-center transition-opacity duration-700 rounded-r-2xl"
+        <div id="slider"
+            class="w-full h-full aspect-[16/9] bg-cover bg-center transition-opacity duration-700 rounded-r-2xl"
             style="background-image: url('{{ asset('assets/fried-rice.jpg') }}');">
             <div class="absolute inset-0 bg-black bg-opacity-40 rounded-r-2xl"></div>
         </div>

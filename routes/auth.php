@@ -17,12 +17,11 @@ Route::middleware('guest')->group(function () {
 
     Volt::route('reset-password/{token}', 'auth.reset-password')
         ->name('password.reset');
-       
+
     Route::prefix('oauth')->group(function () {
-        Route::get('{provider}', [OauthController::class, 'redirectToProvider'])->name('oauth.provider');  
+        Route::get('{provider}', [OauthController::class, 'redirectToProvider'])->name('oauth.provider');
         Route::get('{provider}/callback', [OauthController::class, 'providerCallback'])->name('oauth.provider.callback');
     });
-
 });
 
 Route::middleware('auth')->group(function () {
