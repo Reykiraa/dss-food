@@ -73,75 +73,68 @@ new #[Layout('components.layouts.auth')] class extends Component {
     }
 }; ?>
 
-<body class="bg-[#532E1C] flex items-center justify-center py-12 px-4">
-    <div class="bg-white rounded-2xl shadow-lg overflow-hidden flex w-full max-w-7xl">
-        <!-- LEFT SIDE (LOGIN) -->
-        <div class="w-full md:w-1/2 p-8 flex flex-col justify-center">
-            <!-- Logo -->
-            <div class="flex justify-center mb-4">
-                <img src="{{ asset('icons/google.jpg') }}" alt="Logo" class="h-12">
+<div class="bg-white rounded-2xl shadow-lg overflow-hidden flex w-full max-w-7xl">
+    <!-- LEFT SIDE (LOGIN) -->
+    <div class="w-full md:w-1/2 p-8 flex flex-col justify-center">
+        <!-- Headline -->
+        <h1 class="text-3xl font-bold text-center mb-2 text-[#532E1C]">
+            Welcome Back!
+        </h1>
+        <p class="text-center text-gray-600 mb-6">
+            Log in to your account
+        </p>
+
+        <!-- Session Status -->
+        <x-auth-session-status class="text-center mb-4" :status="session('status')" />
+
+        <!-- Login Form -->
+        <form wire:submit="login" class="flex flex-col gap-4">
+            <flux:input wire:model="email" :label="__('Email address')" type="email" required autofocus
+                autocomplete="email" placeholder="email@example.com" />
+            <flux:input wire:model="password" :label="__('Password')" type="password" required
+                autocomplete="current-password" :placeholder="__('Password')" viewable />
+
+            <div class="flex items-center justify-between">
+                <flux:checkbox wire:model="remember" :label="__('Remember me')" />
+                @if (Route::has('password.request'))
+                    <a href="{{ route('password.request') }}" class="text-sm text-[#532E1C] hover:underline">
+                        Forgot your password?
+                    </a>
+                @endif
             </div>
 
-            <!-- Headline -->
-            <h1 class="text-3xl font-bold text-center mb-2 text-[#532E1C]">
-                Welcome Back!
-            </h1>
-            <p class="text-center text-gray-600 mb-6">
-                Log in to your account
-            </p>
+            <flux:button variant="primary" type="submit" class="w-full bg-[#532E1C] hover:bg-[#6b3a24]">
+                Log in
+            </flux:button>
+        </form>
 
-            <!-- Session Status -->
-            <x-auth-session-status class="text-center mb-4" :status="session('status')" />
-
-            <!-- Login Form -->
-            <form wire:submit="login" class="flex flex-col gap-4">
-                <flux:input wire:model="email" :label="__('Email address')" type="email" required autofocus
-                    autocomplete="email" placeholder="email@example.com" />
-                <flux:input wire:model="password" :label="__('Password')" type="password" required
-                    autocomplete="current-password" :placeholder="__('Password')" viewable />
-
-                <div class="flex items-center justify-between">
-                    <flux:checkbox wire:model="remember" :label="__('Remember me')" />
-                    @if (Route::has('password.request'))
-                        <a href="{{ route('password.request') }}" class="text-sm text-[#532E1C] hover:underline">
-                            Forgot your password?
-                        </a>
-                    @endif
-                </div>
-
-                <flux:button variant="primary" type="submit" class="w-full bg-[#532E1C] hover:bg-[#6b3a24] text-white">
-                    Log in
-                </flux:button>
-            </form>
-
-            <!-- Divider -->
-            <div class="my-6 flex items-center">
-                <hr class="flex-grow border-gray-300">
-                <span class="px-2 text-sm text-gray-500">or continue with</span>
-                <hr class="flex-grow border-gray-300">
-            </div>
-
-            <!-- Google Login Button -->
-            <x-auth.login-with-provider provider="google" />
-
-            <!-- Register Link -->
-            @if (Route::has('register'))
-                <p class="mt-4 text-center text-sm text-gray-600">
-                    Don't have an account?
-                    <a href="{{ route('register') }}" class="text-[#532E1C] hover:underline">Sign up</a>
-                </p>
-            @endif
+        <!-- Divider -->
+        <div class="my-6 flex items-center">
+            <hr class="flex-grow border-gray-300">
+            <span class="px-2 text-sm text-gray-500">or continue with</span>
+            <hr class="flex-grow border-gray-300">
         </div>
 
-        <!-- RIGHT SIDE (SLIDER INSIDE CARD) -->
-        <div class="hidden md:block w-1/2 relative">
-            <div id="slider" class="w-full h-full aspect-[16/9] bg-cover bg-center transition-opacity duration-700 rounded-r-2xl"
-                style="background-image: url('{{ asset('fried-rice.jpg') }}');">
-                <div class="absolute inset-0 bg-black bg-opacity-40 rounded-r-2xl"></div>
-            </div>
+        <!-- Google Login Button -->
+        <x-auth.login-with-provider provider="google" />
+
+        <!-- Register Link -->
+        @if (Route::has('register'))
+            <p class="mt-4 text-center text-sm text-gray-600">
+                Don't have an account?
+                <a href="{{ route('register') }}" class="text-[#532E1C] hover:underline">Sign up</a>
+            </p>
+        @endif
+    </div>
+
+    <!-- RIGHT SIDE (SLIDER INSIDE CARD) -->
+    <div class="hidden md:block w-1/2 relative">
+        <div id="slider" class="w-full h-full aspect-[16/9] bg-cover bg-center transition-opacity duration-700 rounded-r-2xl"
+            style="background-image: url('{{ asset('assets/fried-rice.jpg') }}');">
+            <div class="absolute inset-0 bg-black bg-opacity-40 rounded-r-2xl"></div>
         </div>
     </div>
-</body>
+</div>
 
 
 <script>
