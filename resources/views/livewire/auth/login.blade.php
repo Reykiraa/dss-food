@@ -142,8 +142,8 @@ new #[Layout('components.layouts.auth')] class extends Component {
     document.addEventListener('DOMContentLoaded', function () {
         const images = [
             '{{ asset('assets/fried-rice.jpg') }}',
-            '{{ asset('assets/penyet.jpg') }}',
-            '{{ asset('assets/geprek.jpg') }}'
+            '{{ asset('assets/indomie.jpeg') }}',
+            '{{ asset('assets/bakso.jpg') }}'
         ];
         let index = 0;
         const slider = document.getElementById('slider');

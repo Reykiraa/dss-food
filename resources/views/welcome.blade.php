@@ -253,7 +253,7 @@
             <div class="container mx-auto px-6 text-center">
                 <h2 class="text-4xl font-playfair-display font-bold text-[#4A2C2A] mb-8">Hubungi Kami</h2>
                 <p class="text-lg mb-4">Punya pertanyaan tentang sistem atau ingin memberikan masukan?</p>
-                <p class="text-xl font-semibold text-[#A95500] mb-2">Email: support@foodchoicekampus.com</p>
+                <p class="text-xl font-semibold text-[#A95500] mb-2">Email: foodchoicekampus@gmail.com</p>
                 <p class="text-xl font-semibold text-[#A95500] mb-6">Telepon: (+62) 8123456789</p>
                 <p class="text-gray-700">Group 2 Decision Support System, Politeknik Negeri Jakarta</p>
             </div>
