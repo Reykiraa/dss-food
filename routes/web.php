@@ -9,7 +9,7 @@ Route::get('/', function () {
 
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
-    ->name('dashboard');
+    ->name(name: 'dashboard');
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
@@ -22,6 +22,13 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/user-input', function () {
         return view('user-input');
     })->name('user.input');
+
+    Route::group(['prefix'=> 'data'], function () {
+        Volt::route('criterias', 'data.criteria')
+            ->name('data.criteria');
+        Volt::route('alternatives', 'data.alternative')
+            ->name('data.alternative');
+    });
 });
 
 require __DIR__.'/auth.php';

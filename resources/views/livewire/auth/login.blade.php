@@ -122,7 +122,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
         @if (Route::has('register'))
             <p class="mt-4 text-center text-sm text-gray-600">
                 Don't have an account?
-                <a href="{{ route('register') }}" class="text-[#532E1C] hover:underline">Sign up</a>
+                <flux:link :href="route('register')" wire:navigate>{{ __('Register') }}</flux:link>
             </p>
         @endif
     </div>

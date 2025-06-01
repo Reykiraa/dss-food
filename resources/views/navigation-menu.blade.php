@@ -96,6 +96,19 @@
                         </x-slot>
 
                         <x-slot name="content">
+                            <!-- Data Management -->
+                            <div class="block px-4 py-2 text-xs text-gray-400">
+                                {{ __('Manage Data') }}
+                            </div>
+
+                            <x-dropdown-link wire:navigate href="{{ route('data.criteria') }}">
+                                {{ __('Criteria') }}
+                            </x-dropdown-link>
+
+                            <x-dropdown-link wire:navigate href="{{ route('data.alternative') }}">
+                                {{ __('Alternative') }}
+                            </x-dropdown-link>
+
                             <!-- Account Management -->
                             <div class="block px-4 py-2 text-xs text-gray-400">
                                 {{ __('Manage Account') }}
