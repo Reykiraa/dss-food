@@ -6,24 +6,28 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('alternative_evaluations', function (Blueprint $table) {
-            $table->foreignId('criteria_id')->constrained('criterias', 'id');
-            $table->foreignId('alternative_id')->constrained('alternatives', 'id');
-            $table->float('value');
-            $table->primary(['criteria_id', 'alternative_id']);
+        Schema::create('alternatives_evaluations', function (Blueprint $table) {
+            $table->id();
+            // Foreign key ke tabel alternatives
+            $table->foreignId('alternative_id')
+                  ->constrained('alternatives')
+                  ->onDelete('cascade');
+
+            // Foreign key ke tabel criteria
+            $table->foreignId('criteria_id')
+                  ->constrained('criteria')
+                  ->onDelete('cascade');
+            $table->double('value');
+            $table->timestamps();
+            
+            $table->unique(['alternative_id', 'criteria_id']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('alternative_evaluations');
+        Schema::dropIfExists('alternatives_evaluations');
     }
 };

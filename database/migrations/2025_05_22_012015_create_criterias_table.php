@@ -12,10 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('criterias', function (Blueprint $table) {
-            $table->unsignedBigInteger('id')->primary();
-            $table->string('label');
+            $table->id();
+            $table->string('code')->unique();
+            $table->string('label')->unique();
             $table->float('weight');
             $table->enum('attribute', ['cost', 'benefit']);
+            $table->timestamps();
         });
     }
 

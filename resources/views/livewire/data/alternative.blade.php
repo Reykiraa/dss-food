@@ -1,26 +1,32 @@
 <?php
 
+namespace App\Livewire; // Pastikan namespace sesuai dengan struktur folder Livewire Anda
+
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Volt\Component;
 use Illuminate\Support\Collection;
+use App\Models\Alternatives;
+use App\Models\AlternativesEvaluations;
+use App\Models\Criteria;
 
-new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class extends Component {
+new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class extends Component
+{
     public Collection $alternatives;
     public array $criteria;
     public array $criteriaLabels;
+    public array $criteriaMap = []; // Untuk memetakan KODE kriteria (e.g., 'C1') ke ID kriteria (integer)
 
     public bool $showAddEditModal = false;
     public bool $showDeleteModal = false;
     public ?int $editingAlternativeId = null;
     public ?int $deletingAlternativeId = null;
 
-    public string $alternativeName = '';
-    public array $alternativeValues = []; // [ 'C1' => null, 'C2' => null, ... ]
+    public string $alternativeLabel = '';
+    public array $alternativeValues = [];
 
     public function mount(): void
     {
-        // Define criteria codes and their display labels
         $this->criteria = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'];
         $this->criteriaLabels = [
             'C1' => 'Harga (Rp)',
@@ -31,34 +37,37 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
             'C6' => 'Kebersihan (1-5)',
         ];
 
-        // Initialize alternativeValues structure
+        // Memuat semua kriteria dari database untuk memetakan KODE kriteria (misal 'C1')
+        $dbCriteria = Criteria::all();
+        foreach ($dbCriteria as $crit) {
+            $this->criteriaMap[$crit->code] = $crit->id;
+        }
+
         foreach ($this->criteria as $criterion) {
             $this->alternativeValues[$criterion] = null;
         }
 
-        // Sample data - in a real application, you would load this from a database
-        $this->alternatives = collect([
-            [
-                'id' => 1,
-                'name' => 'Nasi Goreng Spesial',
-                'values' => ['C1' => 25000, 'C2' => 15, 'C3' => 5, 'C4' => 4, 'C5' => 3, 'C6' => 4],
-            ],
-            [
-                'id' => 2,
-                'name' => 'Ayam Bakar Madu',
-                'values' => ['C1' => 35000, 'C2' => 25, 'C3' => 4, 'C4' => 5, 'C5' => 4, 'C6' => 5],
-            ],
-            [
-                'id' => 3,
-                'name' => 'Soto Ayam Lamongan',
-                'values' => ['C1' => 20000, 'C2' => 20, 'C3' => 4, 'C4' => 3, 'C5' => 3, 'C6' => 4],
-            ],
-        ]);
+        $this->loadAlternatives();
+    }
+
+    public function loadAlternatives(): void
+    {
+        $this->alternatives = Alternatives::with(['evaluations.criteria'])->get()->map(function ($alternative) {
+            $values = [];
+            foreach ($this->criteria as $criterionCode) {
+                $evaluation = $alternative->evaluations->firstWhere(function ($evaluation) use ($criterionCode) {
+                    return $evaluation->criteria->code === $criterionCode;
+                });
+                $values[$criterionCode] = $evaluation->value ?? null;
+            }
+            $alternative->criteria_data = $values;
+            return $alternative;
+        });
     }
 
     private function resetForm(): void
     {
-        $this->alternativeName = '';
+        $this->alternativeLabel = '';
         foreach ($this->criteria as $criterion) {
             $this->alternativeValues[$criterion] = null;
         }
@@ -73,50 +82,78 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
 
     public function openEditModal(int $id): void
     {
-        $alternative = $this->alternatives->firstWhere('id', $id);
+        $alternative = Alternatives::with(['evaluations.criteria'])->find($id);
         if ($alternative) {
             $this->editingAlternativeId = $id;
-            $this->alternativeName = $alternative['name'];
-            $this->alternativeValues = $alternative['values'];
+            $this->alternativeLabel = $alternative->label;
+
+            foreach ($this->criteria as $criterionCode) {
+                $evaluation = $alternative->evaluations->firstWhere(function ($evaluation) use ($criterionCode) {
+                    return $evaluation->criteria->code === $criterionCode;
+                });
+                $this->alternativeValues[$criterionCode] = $evaluation->value ?? null;
+            }
             $this->showAddEditModal = true;
+        } else {
+            session()->flash('error', 'Alternatif tidak ditemukan untuk diedit.');
+            $this->closeModal();
         }
     }
 
     public function saveAlternative(): void
     {
-        // Basic validation
-        $this->validate([
-            'alternativeName' => 'required|string|min:3',
-            'alternativeValues.C1' => 'required|numeric|min:0', // Harga
-            'alternativeValues.C2' => 'required|numeric|min:0', // Waktu Saji
-            'alternativeValues.C3' => 'required|numeric|min:1|max:5', // Rasa
-            'alternativeValues.C4' => 'required|numeric|min:1|max:5', // Porsi
-            'alternativeValues.C5' => 'required|numeric|min:1|max:5', // Gizi
-            'alternativeValues.C6' => 'required|numeric|min:1|max:5', // Kebersihan
-        ]);
+        $rules = [
+            'alternativeLabel' => 'required|string|min:3',
+            'alternativeValues.C1' => 'required|numeric|min:0',
+            'alternativeValues.C2' => 'required|numeric|min:0',
+            'alternativeValues.C3' => 'required|numeric|min:1|max:5',
+            'alternativeValues.C4' => 'required|numeric|min:1|max:5',
+            'alternativeValues.C5' => 'required|numeric|min:1|max:5',
+            'alternativeValues.C6' => 'required|numeric|min:1|max:5',
+        ];
+
+        $this->validate($rules);
 
         if ($this->editingAlternativeId !== null) {
-            // Update existing alternative
-            $this->alternatives = $this->alternatives->map(function ($alt) {
-                if ($alt['id'] === $this->editingAlternativeId) {
-                    $alt['name'] = $this->alternativeName;
-                    $alt['values'] = $this->alternativeValues;
+            $alternative = Alternatives::find($this->editingAlternativeId);
+            if ($alternative) {
+                $alternative->label = $this->alternativeLabel;
+                $alternative->save();
+
+                foreach ($this->criteria as $criterionCode) {
+                    $criteriaId = $this->criteriaMap[$criterionCode];
+                    AlternativesEvaluations::updateOrCreate(
+                        [
+                            'alternative_id' => $alternative->id,
+                            'criteria_id' => $criteriaId,
+                        ],
+                        [
+                            'value' => $this->alternativeValues[$criterionCode],
+                        ]
+                    );
                 }
-                return $alt;
-            });
-            // session()->flash('message', 'Alternatif berhasil diperbarui.');
+                session()->flash('message', 'Alternatif berhasil diperbarui.');
+            } else {
+                session()->flash('error', 'Gagal memperbarui: Alternatif tidak ditemukan.');
+            }
         } else {
-            // Add new alternative
-            $newId = $this->alternatives->isNotEmpty() ? $this->alternatives->max('id') + 1 : 1;
-            $this->alternatives->push([
-                'id' => $newId,
-                'name' => $this->alternativeName,
-                'values' => $this->alternativeValues,
+            $newAlternative = Alternatives::create([
+                'label' => $this->alternativeLabel,
             ]);
-            // session()->flash('message', 'Alternatif berhasil ditambahkan.');
+
+            foreach ($this->criteria as $criterionCode) {
+                $criteriaId = $this->criteriaMap[$criterionCode];
+                AlternativesEvaluations::create([
+                    'alternative_id' => $newAlternative->id,
+                    'criteria_id' => $criteriaId,
+                    'value' => $this->alternativeValues[$criterionCode],
+                ]);
+            }
+            session()->flash('message', 'Alternatif berhasil ditambahkan.');
         }
 
         $this->closeModal();
+        $this->loadAlternatives();
     }
 
     public function openDeleteModal(int $id): void
@@ -127,9 +164,23 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
 
     public function confirmDelete(): void
     {
-        $this->alternatives = $this->alternatives->filter(fn($alt) => $alt['id'] !== $this->deletingAlternativeId)->values();
-        // session()->flash('message', 'Alternatif berhasil dihapus.');
+        $alternative = Alternatives::find($this->deletingAlternativeId);
+        if ($alternative) {
+            try {
+                // Hapus semua evaluasi terkait lalu alternatifnya
+                $alternative->evaluations()->delete();
+                $alternative->delete();
+
+                session()->flash('message', 'Alternatif berhasil dihapus.');
+            } catch (\Exception $e) {
+                session()->flash('error', 'Gagal menghapus alternatif: ' . $e->getMessage());
+                \Log::error('Failed to delete alternative: ' . $e->getMessage(), ['alternative_id' => $this->deletingAlternativeId]);
+            }
+        } else {
+            session()->flash('error', 'Alternatif tidak ditemukan untuk dihapus.');
+        }
         $this->closeModal();
+        $this->loadAlternatives();
     }
 
     public function closeModal(): void
@@ -140,33 +191,23 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
         $this->deletingAlternativeId = null;
     }
 
-    // Helper to get validation error messages for criterion inputs
-    public function getError($field)
-    {
-        // This is a simplified way. For complex error messages, you might need a more robust solution.
-        // Livewire's default error handling with $errors->first() in the blade is usually sufficient.
-        // This is more for custom logic if needed.
-        return $this->getErrorBag()->first($field);
-    }
-
     protected function messages()
     {
         $messages = [
-            'alternativeName.required' => 'Nama alternatif tidak boleh kosong.',
-            'alternativeName.min' => 'Nama alternatif minimal 3 karakter.',
+            'alternativeLabel.required' => 'Nama alternatif tidak boleh kosong.',
+            'alternativeLabel.min' => 'Nama alternatif minimal 3 karakter.',
         ];
         foreach ($this->criteria as $crit) {
             $label = $this->criteriaLabels[$crit] ?? $crit;
             $messages["alternativeValues.{$crit}.required"] = "Nilai untuk {$label} tidak boleh kosong.";
             $messages["alternativeValues.{$crit}.numeric"] = "Nilai untuk {$label} harus berupa angka.";
             $messages["alternativeValues.{$crit}.min"] = "Nilai untuk {$label} minimal :min.";
-            if (in_array($crit, ['C3', 'C4', 'C5', 'C6'])) { // Criteria with max value
-                 $messages["alternativeValues.{$crit}.max"] = "Nilai untuk {$label} maksimal :max.";
+            if (in_array($crit, ['C3', 'C4', 'C5', 'C6'])) {
+                $messages["alternativeValues.{$crit}.max"] = "Nilai untuk {$label} maksimal :max.";
             }
         }
         return $messages;
     }
-
 
     public function with(): array
     {
@@ -176,8 +217,7 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
             'criteriaDisplayLabels' => $this->criteriaLabels,
         ];
     }
-};
-
+}
 ?>
 
 <div class="py-12" style="background-color: #DED8D0;">
@@ -197,14 +237,17 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
                     </button>
                 </div>
 
-                {{-- Success Message --}}
-                {{-- @if (session()->has('message'))
+                @if (session()->has('message'))
                     <div class="mb-4 p-3 rounded-lg bg-green-200 text-green-800 text-sm">
                         {{ session('message') }}
                     </div>
-                @endif --}}
+                @endif
+                @if (session()->has('error'))
+                    <div class="mb-4 p-3 rounded-lg bg-red-200 text-red-800 text-sm">
+                        {{ session('error') }}
+                    </div>
+                @endif
 
-                {{-- Table Data Alternatif --}}
                 <div class="overflow-x-auto bg-white rounded-lg shadow">
                     <table class="min-w-full divide-y divide-[#DED8D0]">
                         <thead class="bg-[#EAE0D5]">
@@ -231,27 +274,27 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
                         </thead>
                         <tbody class="bg-white divide-y divide-[#EAE0D5]">
                             @forelse ($alternativesData as $index => $alternative)
-                            <tr class="{{ $index % 2 == 0 ? 'bg-white' : 'bg-[#F9F5F0]' }}">
+                            <tr wire:key="alternative-{{ $alternative->id }}" class="{{ $index % 2 == 0 ? 'bg-white' : 'bg-[#F9F5F0]' }}">
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-[#5C4033]">{{ $loop->iteration }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#5C4033]">{{ $alternative['name'] }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#5C4033]">{{ $alternative->label }}</td>
                                 @foreach ($criteriaHeaders as $criterion)
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-[#5C4033]">
-                                    {{ $alternative['values'][$criterion] ?? '-' }}
+                                    {{ $alternative->criteria_data[$criterion] ?? '-' }}
                                 </td>
                                 @endforeach
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                    <button wire:click="openEditModal({{ $alternative['id'] }})"
+                                    <button wire:click="openEditModal({{ $alternative->id }})"
                                         class="text-[#7A4C3C] hover:text-[#4A2C2A] mr-2">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline" viewBox="0 0 20 20" fill="currentColor">
-                                          <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" />
-                                          <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd" />
+                                            <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" />
+                                            <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd" />
                                         </svg>
                                         Edit
                                     </button>
-                                    <button wire:click="openDeleteModal({{ $alternative['id'] }})"
+                                    <button wire:click="openDeleteModal({{ $alternative->id }})"
                                         class="text-red-600 hover:text-red-800">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline" viewBox="0 0 20 20" fill="currentColor">
-                                          <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                            <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
                                         </svg>
                                         Hapus
                                     </button>
@@ -275,10 +318,7 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
     @if ($showAddEditModal)
     <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
         <div class="flex items-end justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-            {{-- Background overlay --}}
             <div wire:click="closeModal" class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-
-            {{-- Modal panel --}}
             <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
             <div class="inline-block align-bottom bg-[#F5EFE6] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
                 <form wire:submit.prevent="saveAlternative">
@@ -290,11 +330,11 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
                                 </h3>
                                 <div class="mt-4 space-y-4">
                                     <div>
-                                        <label for="alternativeName" class="block text-sm font-medium text-[#5C4033]">Nama Alternatif</label>
-                                        <input type="text" wire:model.defer="alternativeName" id="alternativeName"
+                                        <label for="alternativeLabel" class="block text-sm font-medium text-[#5C4033]">Nama Alternatif</label>
+                                        <input type="text" wire:model.defer="alternativeLabel" id="alternativeLabel"
                                             class="mt-1 block w-full py-2 px-3 border border-[#DED8D0] rounded-md shadow-sm focus:outline-none focus:ring-[#7A4C3C] focus:border-[#7A4C3C] sm:text-sm text-[#5C4033] placeholder-[#A0937D]"
                                             placeholder="Contoh: Ayam Geprek">
-                                        @error('alternativeName') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
+                                        @error('alternativeLabel') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
                                     </div>
 
                                     @foreach ($criteria as $criterionCode)
@@ -303,7 +343,7 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
                                             {{ $criteriaLabels[$criterionCode] ?? $criterionCode }}
                                         </label>
                                         <input type="number" wire:model.defer="alternativeValues.{{ $criterionCode }}" id="alternativeValue_{{ $criterionCode }}"
-                                            step="{{ in_array($criterionCode, ['C1', 'C2']) ? '1' : '1' }}" {{-- C1, C2 can be larger numbers, others 1-5 --}}
+                                            step="{{ in_array($criterionCode, ['C1', 'C2']) ? '1' : '1' }}"
                                             min="{{ in_array($criterionCode, ['C3','C4','C5','C6']) ? '1' : '0' }}"
                                             max="{{ in_array($criterionCode, ['C3','C4','C5','C6']) ? '5' : '' }}"
                                             class="mt-1 block w-full py-2 px-3 border border-[#DED8D0] rounded-md shadow-sm focus:outline-none focus:ring-[#7A4C3C] focus:border-[#7A4C3C] sm:text-sm text-[#5C4033] placeholder-[#A0937D]"
@@ -333,12 +373,12 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
 
     {{-- Delete Confirmation Modal --}}
     @if ($showDeleteModal)
-    <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title-delete" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
         <div class="flex items-end justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
             <div wire:click="closeModal" class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
             <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-            <div class="inline-block align-bottom bg-[#F5EFE6] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                <div class="bg-[#F5EFE6] px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                     <div class="sm:flex sm:items-start">
                         <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
                             <svg class="h-6 w-6 text-red-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -346,24 +386,24 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
                             </svg>
                         </div>
                         <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                            <h3 class="text-lg leading-6 font-medium text-[#4A2C2A]" id="modal-title-delete">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
                                 Hapus Alternatif
                             </h3>
                             <div class="mt-2">
-                                <p class="text-sm text-[#5C4033]">
-                                    Apakah Anda yakin ingin menghapus alternatif ini? Tindakan ini tidak dapat dibatalkan.
+                                <p class="text-sm text-gray-500">
+                                    Apakah Anda yakin ingin menghapus alternatif ini? Semua data evaluasi terkait juga akan dihapus. Aksi ini tidak dapat dibatalkan.
                                 </p>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="bg-[#EAE0D5] px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                    <button wire:click="confirmDelete" type="button"
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button" wire:click="confirmDelete"
                         class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm">
                         Hapus
                     </button>
-                    <button wire:click="closeModal" type="button"
-                        class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#7A4C3C] sm:mt-0 sm:w-auto sm:text-sm">
+                    <button type="button" wire:click="closeModal"
+                        class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
                         Batal
                     </button>
                 </div>
