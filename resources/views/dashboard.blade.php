@@ -18,7 +18,7 @@
                                 Dapatkan rekomendasi makanan terbaik yang paling cocok dengan selera dan kriteria Anda!
                             </p>
                             <a href="{{ route('user.input') }}"
-                                class="inline-block bg-[#A95500] hover:bg-[#8a4600] text-white font-semibold px-8 py-4 rounded-lg shadow-md text-lg transition duration-300 ease-in-out transform hover:scale-105">
+                                class="inline-block bg-[#A95500] hover:bg-[white] text-white hover:text-[#A95500] font-semibold px-8 py-4 rounded-lg shadow-md text-lg transition duration-300 ease-in-out transform hover:scale-105">
                                 Mulai Rekomendasikan Makananmu Sekarang →
                             </a>
                         </div>
@@ -29,149 +29,276 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
 
                         {{-- Card Nasi Goreng --}}
-                        <div class="bg-white rounded-xl shadow-md transition-all duration-200 hover:shadow-lg cursor-pointer"
-                             x-data="{ open: false }" @click="open = !open">
-                            <img src="{{ asset('assets/fried-rice.jpg') }}" alt="Nasi Goreng"
-                                class="rounded-t-xl w-full h-40 object-cover">
-                            <div class="p-4">
-                                <p class="text-center font-semibold text-[#5C4033] text-lg mb-2">Nasi Goreng</p>
-                                <div x-show="open" x-collapse.duration.500ms>
-                                    <p class="text-sm text-gray-600 leading-relaxed text-center mt-2">
-                                        Nasi goreng klasik dengan telur, ayam, dan sayuran segar. Pilihan sempurna untuk makan siang cepat dan lezat.
-                                    </p>
-                                    <p class="text-center text-xs text-gray-500 mt-2">
-                                        Harga: Rp 20.000
-                                    </p>
+                        <div
+                            x-data="{ open: false }"
+                            @click="open = !open"
+                            class="relative bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 cursor-pointer"
+                        >
+                            <!-- Gambar -->
+                            <div class="relative w-full h-40 overflow-hidden">
+                                <img src="{{ asset('assets/fried-rice.jpg') }}" alt="Nasi Goreng"
+                                    class="w-full h-full object-cover rounded-t-xl">
+
+                                <!-- Overlay deskripsi dengan animasi slide up -->
+                                <div
+                                    x-show="open"
+                                    x-transition:enter="transition transform duration-300"
+                                    x-transition:enter-start="translate-y-full opacity-0"
+                                    x-transition:enter-end="translate-y-0 opacity-100"
+                                    x-transition:leave="transition transform duration-300"
+                                    x-transition:leave-start="translate-y-0 opacity-100"
+                                    x-transition:leave-end="translate-y-full opacity-0"
+                                    class="absolute bottom-0 left-0 w-full bg-white text-md text-gray-700 p-2 opacity-85"
+                                    style="border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem;" 
+                                    >
+                                    Nasi goreng klasik dengan telur, ayam, dan sayuran segar. <br>
+                                    <span class="text-sm text-gray-500">Harga: Rp 15.000</span>
                                 </div>
+                            </div>
+
+                            <!-- Nama Makanan -->
+                            <div class="p-4 text-center">
+                                <p class="font-semibold text-[#5C4033] text-lg mb-2">Nasi Goreng</p>
                             </div>
                         </div>
 
                         {{-- Card Ayam Asam Manis --}}
-                        <div class="bg-white rounded-xl shadow-md transition-all duration-200 hover:shadow-lg cursor-pointer"
-                             x-data="{ open: false }" @click="open = !open">
-                            <img src="{{ asset('assets/ayam-asamanis.jpg') }}" alt="Ayam Asam Manis"
-                                class="rounded-t-xl w-full h-40 object-cover">
-                            <div class="p-4">
-                                <p class="text-center font-semibold text-[#5C4033] text-lg mb-2">Ayam Asam Manis</p>
-                                <div x-show="open" x-collapse.duration.500ms>
-                                    <p class="text-sm text-gray-600 leading-relaxed text-center mt-2">
-                                        Potongan ayam fillet digoreng renyah, disiram saus asam manis yang segar.
-                                    </p>
-                                    <p class="text-center text-xs text-gray-500 mt-2">
-                                        Harga: Rp 28.000
-                                    </p>
+                        <div
+                            x-data="{ open: false }"
+                            @click="open = !open"
+                            class="relative bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 cursor-pointer"
+                        >
+                            <!-- Gambar -->
+                            <div class="relative w-full h-40 overflow-hidden">
+                                <img src="{{ asset('assets/ayam-asamanis.jpg') }}" alt="Ayam Asam Manis"
+                                    class="w-full h-full object-cover rounded-t-xl">
+
+                                <!-- Overlay deskripsi dengan animasi slide up -->
+                                <div
+                                    x-show="open"
+                                    x-transition:enter="transition transform duration-300"
+                                    x-transition:enter-start="translate-y-full opacity-0"
+                                    x-transition:enter-end="translate-y-0 opacity-100"
+                                    x-transition:leave="transition transform duration-300"
+                                    x-transition:leave-start="translate-y-0 opacity-100"
+                                    x-transition:leave-end="translate-y-full opacity-0"
+                                    class="absolute bottom-0 left-0 w-full bg-white text-md text-gray-700 p-2 opacity-85"
+                                    style="border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem;" 
+                                    >
+                                    Potongan ayam fillet digoreng renyah, disiram saus asam manis yang segar. <br>
+                                    <span class="text-sm text-gray-500">Harga: Rp 16.000</span>
                                 </div>
                             </div>
-                        </div>
 
+                            <!-- Nama Makanan -->
+                            <div class="p-4 text-center">
+                                <p class="font-semibold text-[#5C4033] text-lg mb-2">Ayam Asam Manis</p>
+                            </div>
+                        </div>
+    
                         {{-- Card Bakso --}}
-                        <div class="bg-white rounded-xl shadow-md transition-all duration-200 hover:shadow-lg cursor-pointer"
-                             x-data="{ open: false }" @click="open = !open">
-                            <img src="{{ asset('assets/bakso.jpg') }}" alt="Bakso"
-                                class="rounded-t-xl w-full h-40 object-cover">
-                            <div class="p-4">
-                                <p class="text-center font-semibold text-[#5C4033] text-lg mb-2">Bakso</p>
-                                <div x-show="open" x-collapse.duration.500ms>
-                                    <p class="text-sm text-gray-600 leading-relaxed text-center mt-2">
-                                        Bakso urat atau halus dengan kuah kaldu sapi yang gurih, toping lengkap.
-                                    </p>
-                                    <p class="text-center text-xs text-gray-500 mt-2">
-                                        Harga: Rp 15.000
-                                    </p>
+                        <div
+                            x-data="{ open: false }"
+                            @click="open = !open"
+                            class="relative bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 cursor-pointer"
+                        >
+                            <!-- Gambar -->
+                            <div class="relative w-full h-40 overflow-hidden">
+                                <img src="{{ asset('assets/Bakso.jpg') }}" alt="Bakso"
+                                    class="w-full h-full object-cover rounded-t-xl">
+
+                                <!-- Overlay deskripsi dengan animasi slide up -->
+                                <div
+                                    x-show="open"
+                                    x-transition:enter="transition transform duration-300"
+                                    x-transition:enter-start="translate-y-full opacity-0"
+                                    x-transition:enter-end="translate-y-0 opacity-100"
+                                    x-transition:leave="transition transform duration-300"
+                                    x-transition:leave-start="translate-y-0 opacity-100"
+                                    x-transition:leave-end="translate-y-full opacity-0"
+                                    class="absolute bottom-0 left-0 w-full bg-white text-md text-gray-700 p-2 opacity-85"
+                                    style="border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem;" 
+                                    >
+                                    Bakso urat atau halus dengan kuah kaldu sapi yang gurih, toping lengkap. <br>
+                                    <span class="text-sm text-gray-500">Harga: Rp 12.000</span>
                                 </div>
+                            </div>
+
+                            <!-- Nama Makanan -->
+                            <div class="p-4 text-center">
+                                <p class="font-semibold text-[#5C4033] text-lg mb-2">Bakso</p>
                             </div>
                         </div>
 
                         {{-- Card Teriyaki --}}
-                        <div class="bg-white rounded-xl shadow-md transition-all duration-200 hover:shadow-lg cursor-pointer"
-                             x-data="{ open: false }" @click="open = !open">
-                            <img src="{{ asset('assets/teriyaki.jpg') }}" alt="Teriyaki"
-                                class="rounded-t-xl w-full h-40 object-cover">
-                            <div class="p-4">
-                                <p class="text-center font-semibold text-[#5C4033] text-lg mb-2">Teriyaki</p>
-                                <div x-show="open" x-collapse.duration.500ms>
-                                    <p class="text-sm text-gray-600 leading-relaxed text-center mt-2">
-                                        Daging ayam atau sapi yang dimasak dengan saus teriyaki manis gurih.
-                                    </p>
-                                    <p class="text-center text-xs text-gray-500 mt-2">
-                                        Harga: Rp 30.000
-                                    </p>
+                        <div
+                            x-data="{ open: false }"
+                            @click="open = !open"
+                            class="relative bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 cursor-pointer"
+                        >
+                            <!-- Gambar -->
+                            <div class="relative w-full h-40 overflow-hidden">
+                                <img src="{{ asset('assets/teriyaki.jpg') }}" alt="Teriyaki"
+                                    class="w-full h-full object-cover rounded-t-xl">
+
+                                <!-- Overlay deskripsi dengan animasi slide up -->
+                                <div
+                                    x-show="open"
+                                    x-transition:enter="transition transform duration-300"
+                                    x-transition:enter-start="translate-y-full opacity-0"
+                                    x-transition:enter-end="translate-y-0 opacity-100"
+                                    x-transition:leave="transition transform duration-300"
+                                    x-transition:leave-start="translate-y-0 opacity-100"
+                                    x-transition:leave-end="translate-y-full opacity-0"
+                                    class="absolute bottom-0 left-0 w-full bg-white text-md text-gray-700 p-2 opacity-85"
+                                    style="border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem;" 
+                                    >
+                                    Daging ayam atau sapi yang dimasak dengan saus teriyaki manis gurih. <br>
+                                    <span class="text-sm text-gray-500">Harga: Rp 15.000</span>
                                 </div>
+                            </div>
+
+                            <!-- Nama Makanan -->
+                            <div class="p-4 text-center">
+                                <p class="font-semibold text-[#5C4033] text-lg mb-2">Teriyaki</p>
                             </div>
                         </div>
 
-                        {{-- Card Mie Ayam --}}
-                        <div class="bg-white rounded-xl shadow-md transition-all duration-200 hover:shadow-lg cursor-pointer"
-                             x-data="{ open: false }" @click="open = !open">
-                            <img src="{{ asset('assets/mie-im.jpg') }}" alt="Mie Ayam"
-                                class="rounded-t-xl w-full h-40 object-cover">
-                            <div class="p-4">
-                                <p class="text-center font-semibold text-[#5C4033] text-lg mb-2">Mie Ayam</p>
-                                <div x-show="open" x-collapse.duration.500ms>
-                                    <p class="text-sm text-gray-600 leading-relaxed text-center mt-2">
-                                        Mie kenyal dengan topping ayam cincang gurih dan pangsit kriuk.
-                                    </p>
-                                    <p class="text-center text-xs text-gray-500 mt-2">
-                                        Harga: Rp 18.000
-                                    </p>
+                        {{-- Card Teriyaki --}}
+                        <div
+                            x-data="{ open: false }"
+                            @click="open = !open"
+                            class="relative bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 cursor-pointer"
+                        >
+                            <!-- Gambar -->
+                            <div class="relative w-full h-40 overflow-hidden">
+                                <img src="{{ asset('assets/mie-im.jpg') }}" alt="Mie Ayam"
+                                    class="w-full h-full object-cover rounded-t-xl">
+
+                                <!-- Overlay deskripsi dengan animasi slide up -->
+                                <div
+                                    x-show="open"
+                                    x-transition:enter="transition transform duration-300"
+                                    x-transition:enter-start="translate-y-full opacity-0"
+                                    x-transition:enter-end="translate-y-0 opacity-100"
+                                    x-transition:leave="transition transform duration-300"
+                                    x-transition:leave-start="translate-y-0 opacity-100"
+                                    x-transition:leave-end="translate-y-full opacity-0"
+                                    class="absolute bottom-0 left-0 w-full bg-white text-md text-gray-700 p-2 opacity-85"
+                                    style="border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem;" 
+                                    >
+                                    Daging ayam atau sapi yang dimasak dengan saus teriyaki manis gurih. <br>
+                                    <span class="text-sm text-gray-500">Harga: Rp 13.000</span>
                                 </div>
+                            </div>
+
+                            <!-- Nama Makanan -->
+                            <div class="p-4 text-center">
+                                <p class="font-semibold text-[#5C4033] text-lg mb-2">Mie Ayam</p>
                             </div>
                         </div>
 
                         {{-- Card Ayam Geprek --}}
-                        <div class="bg-white rounded-xl shadow-md transition-all duration-200 hover:shadow-lg cursor-pointer"
-                             x-data="{ open: false }" @click="open = !open">
-                            <img src="{{ asset('assets/ayam-geprek.jpg') }}" alt="Ayam Geprek"
-                                class="rounded-t-xl w-full h-40 object-cover">
-                            <div class="p-4">
-                                <p class="text-center font-semibold text-[#5C4033] text-lg mb-2">Ayam Geprek</p>
-                                <div x-show="open" x-collapse.duration.500ms>
-                                    <p class="text-sm text-gray-600 leading-relaxed text-center mt-2">
-                                        Ayam goreng krispi dengan sambal geprek pedas nampol. Cocok untuk pecinta pedas!
-                                    </p>
-                                    <p class="text-center text-xs text-gray-500 mt-2">
-                                        Harga: Rp 25.000
-                                    </p>
+                        <div
+                            x-data="{ open: false }"
+                            @click="open = !open"
+                            class="relative bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 cursor-pointer"
+                        >
+                            <!-- Gambar -->
+                            <div class="relative w-full h-40 overflow-hidden">
+                                <img src="{{ asset('assets/ayam-geprek.jpg') }}" alt="Ayam Geprek"
+                                    class="w-full h-full object-cover rounded-t-xl">
+
+                                <!-- Overlay deskripsi dengan animasi slide up -->
+                                <div
+                                    x-show="open"
+                                    x-transition:enter="transition transform duration-300"
+                                    x-transition:enter-start="translate-y-full opacity-0"
+                                    x-transition:enter-end="translate-y-0 opacity-100"
+                                    x-transition:leave="transition transform duration-300"
+                                    x-transition:leave-start="translate-y-0 opacity-100"
+                                    x-transition:leave-end="translate-y-full opacity-0"
+                                    class="absolute bottom-0 left-0 w-full bg-white text-md text-gray-700 p-2 opacity-85"
+                                    style="border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem;" 
+                                    >
+                                    Ayam goreng krispi dengan sambal geprek pedas nampol. Cocok untuk pecinta pedas! <br>
+                                    <span class="text-sm text-gray-500">Harga: Rp 15.000</span>
                                 </div>
                             </div>
-                        </div>
 
+                            <!-- Nama Makanan -->
+                            <div class="p-4 text-center">
+                                <p class="font-semibold text-[#5C4033] text-lg mb-2">Ayam Geprek</p>
+                            </div>
+                        </div>
+        
                         {{-- Card Ayam Penyet --}}
-                        <div class="bg-white rounded-xl shadow-md transition-all duration-200 hover:shadow-lg cursor-pointer"
-                             x-data="{ open: false }" @click="open = !open">
-                            <img src="{{ asset('assets/penyet.jpg') }}" alt="Ayam Penyet"
-                                class="rounded-t-xl w-full h-40 object-cover">
-                            <div class="p-4">
-                                <p class="text-center font-semibold text-[#5C4033] text-lg mb-2">Ayam Penyet</p>
-                                <div x-show="open" x-collapse.duration.500ms>
-                                    <p class="text-sm text-gray-600 leading-relaxed text-center mt-2">
-                                        Ayam goreng empuk yang dipenyet dengan sambal terasi khas.
-                                    </p>
-                                    <p class="text-center text-xs text-gray-500 mt-2">
-                                        Harga: Rp 22.000
-                                    </p>
+                        <div
+                            x-data="{ open: false }"
+                            @click="open = !open"
+                            class="relative bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 cursor-pointer"
+                        >
+                            <!-- Gambar -->
+                            <div class="relative w-full h-40 overflow-hidden">
+                                <img src="{{ asset('assets/penyet.jpg') }}" alt="Ayam Penyet"
+                                    class="w-full h-full object-cover rounded-t-xl">
+
+                                <!-- Overlay deskripsi dengan animasi slide up -->
+                                <div
+                                    x-show="open"
+                                    x-transition:enter="transition transform duration-300"
+                                    x-transition:enter-start="translate-y-full opacity-0"
+                                    x-transition:enter-end="translate-y-0 opacity-100"
+                                    x-transition:leave="transition transform duration-300"
+                                    x-transition:leave-start="translate-y-0 opacity-100"
+                                    x-transition:leave-end="translate-y-full opacity-0"
+                                    class="absolute bottom-0 left-0 w-full bg-white text-md text-gray-700 p-2 opacity-85"
+                                    style="border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem;" 
+                                    >
+                                    Ayam goreng empuk yang dipenyet dengan sambal terasi khas. <br>
+                                    <span class="text-sm text-gray-500">Harga: Rp 15.000</span>
                                 </div>
+                            </div>
+
+                            <!-- Nama Makanan -->
+                            <div class="p-4 text-center">
+                                <p class="font-semibold text-[#5C4033] text-lg mb-2">Ayam Penyet</p>
                             </div>
                         </div>
 
                         {{-- Card Indomie --}}
-                        <div class="bg-white rounded-xl shadow-md transition-all duration-200 hover:shadow-lg cursor-pointer"
-                             x-data="{ open: false }" @click="open = !open">
-                            <img src="{{ asset('assets/indomie.jpeg') }}" alt="Indomie"
-                                class="rounded-t-xl w-full h-40 object-cover">
-                            <div class="p-4">
-                                <p class="text-center font-semibold text-[#5C4033] text-lg mb-2">Indomie</p>
-                                <div x-show="open" x-collapse.duration.500ms>
-                                    <p class="text-sm text-gray-600 leading-relaxed text-center mt-2">
-                                        Indomie goreng original dengan telur mata sapi dan taburan bawang goreng.
-                                    </p>
-                                    <p class="text-center text-xs text-gray-500 mt-2">
-                                        Harga: Rp 12.000
-                                    </p>
+                        <div
+                            x-data="{ open: false }"
+                            @click="open = !open"
+                            class="relative bg-white rounded-xl shadow-md overflow-hidden transition-all duration-300 cursor-pointer"
+                        >
+                            <!-- Gambar -->
+                            <div class="relative w-full h-40 overflow-hidden">
+                                <img src="{{ asset('assets/indomie.jpeg') }}" alt="Indomie"
+                                    class="w-full h-full object-cover rounded-t-xl">
+
+                                <!-- Overlay deskripsi dengan animasi slide up -->
+                                <div
+                                    x-show="open"
+                                    x-transition:enter="transition transform duration-300"
+                                    x-transition:enter-start="translate-y-full opacity-0"
+                                    x-transition:enter-end="translate-y-0 opacity-100"
+                                    x-transition:leave="transition transform duration-300"
+                                    x-transition:leave-start="translate-y-0 opacity-100"
+                                    x-transition:leave-end="translate-y-full opacity-0"
+                                    class="absolute bottom-0 left-0 w-full bg-white text-md text-gray-700 p-2 opacity-85"
+                                    style="border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem;" 
+                                    >
+                                    Indomie goreng original dengan telur mata sapi dan taburan bawang goreng. <br>
+                                    <span class="text-sm text-gray-500">Harga: Rp 10.000</span>
                                 </div>
                             </div>
-                        </div>
 
+                            <!-- Nama Makanan -->
+                            <div class="p-4 text-center">
+                                <p class="font-semibold text-[#5C4033] text-lg mb-2">Indomie</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

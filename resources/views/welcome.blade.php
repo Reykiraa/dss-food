@@ -80,7 +80,7 @@
     <header class="bg-white shadow-md fixed w-full z-50">
         <div class="container mx-auto px-6 py-4 flex justify-between items-center">
             <a href="/" class="flex items-center text-2xl font-bold text-[#A95500]">
-                <img src="{{ asset('assets/araslogo.svg') }}" alt="Logo Kampus" class="h-8 mr-2">
+                <img src="{{ asset('assets/logo_spk.png') }}" alt="Logo Kampus" class="h-14 mr-2">
                 FoodChoice Kampus
             </a>
             <nav class="space-x-6 hidden md:block">
@@ -127,7 +127,7 @@
                     <p class="text-xl md:text-2xl mb-8 opacity-0 animate-fade-in delay-500">
                         Bingung mau makan apa? Sistem Pendukung Keputusan kami siap membantu Anda memilih hidangan paling pas.
                     </p>
-                    <a href="{{ route('login') }}" class="inline-block px-10 py-4 bg-[#FFD700] text-[#A95500] font-semibold text-lg rounded-full shadow-lg hover:bg-[#e6c200] transform hover:scale-105 transition duration-300 opacity-0 animate-fade-in delay-1000">
+                    <a href="{{ route('login') }}" class="inline-block bg-[#A95500] hover:bg-[white] text-white hover:text-[#A95500] font-semibold px-8 py-4 rounded-xl shadow-md text-lg transition duration-300 ease-in-out transform hover:scale-105">
                         Dapatkan Rekomendasi Sekarang!
                     </a>
                 </div>
