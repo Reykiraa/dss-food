@@ -11,18 +11,18 @@ return new class extends Migration
         Schema::create('alternatives_evaluations', function (Blueprint $table) {
             $table->id();
             // Foreign key ke tabel alternatives
-            $table->foreignId('alternative_id')
-                  ->constrained('alternatives')
+            $table->foreignId('alternative_code')
+                  ->constrained('alternatives', 'code')
                   ->onDelete('cascade');
 
             // Foreign key ke tabel criteria
-            $table->foreignId('criteria_id')
-                  ->constrained('criteria')
+            $table->foreignId('criteria_code')
+                  ->constrained('criterias', 'code')
                   ->onDelete('cascade');
             $table->double('value');
             $table->timestamps();
             
-            $table->unique(['alternative_id', 'criteria_id']);
+            $table->unique(['alternative_code', 'criteria_code']);
         });
     }
 

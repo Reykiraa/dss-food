@@ -12,9 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('criterias', function (Blueprint $table) {
-            $table->id();
-            $table->string('code')->unique();
-            $table->string('label')->unique();
+            $table->string('code')->primary();
+            $table->string('label');
             $table->float('weight');
             $table->enum('attribute', ['cost', 'benefit']);
             $table->timestamps();

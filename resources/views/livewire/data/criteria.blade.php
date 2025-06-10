@@ -46,11 +46,11 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Kriteria - SPK ARAS
         $this->showAddEditModal = true;
     }
 
-    public function openEditModal(int $id): void
+    public function openEditModal(string $code): void
     {
-        $criterion = Criteria::find($id);
+        $criterion = Criteria::find($code);
         if ($criterion) {
-            $this->editingCriterionId = $criterion->id;
+            $this->editingCriterionId = $criterion->code;
             $this->criterionCode = $criterion->code;
             $this->criterionName = $criterion->label;
             $this->criterionType = $criterion->attribute;
@@ -68,11 +68,9 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Kriteria - SPK ARAS
             'criterionWeight' => 'required|numeric|min:0.01|max:1.00',
         ];
 
-        if (!$this->editingCriterionId) {
+        if ($this->editingCriterionId == null) {
             $rules['criterionCode'] .= '|unique:criterias,code';
             $rules['criterionName'] .= '|unique:criterias,label'; 
-        } else {
-            $rules['criterionName'] .= '|unique:criterias,label,' . $this->editingCriterionId;
         }
 
         $this->validate($rules, [
@@ -234,7 +232,7 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Kriteria - SPK ARAS
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-[#5C4033]">
                                         {{ number_format($criterion->weight, 2) }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                        <button wire:click="openEditModal({{ $criterion->id }})"
+                                        <button wire:click="openEditModal('{{ $criterion->code }}')"
                                             class="text-[#7A4C3C] hover:text-[#4A2C2A] mr-2">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline"
                                                 viewBox="0 0 20 20" fill="currentColor">
@@ -246,7 +244,7 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Kriteria - SPK ARAS
                                             </svg>
                                             Edit
                                         </button>
-                                        <button wire:click="openDeleteModal({{ $criterion->id }})"
+                                        <button wire:click="openDeleteModal('{{ $criterion->code }}')"
                                             class="text-red-600 hover:text-red-800">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline"
                                                 viewBox="0 0 20 20" fill="currentColor">

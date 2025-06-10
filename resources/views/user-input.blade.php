@@ -54,6 +54,7 @@
 
                         {{-- Section Kriteria Penilaian --}}
                         <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <flux:text class="text-xs">Skala 1-5 digunakana sebagai (1: Sangat Buruk, 2: Buruk, 3: Biasa saja, 4: Baik, 5: Sangat Baik)</flux:text>
                             <p class="block text-lg font-medium text-[#4A2C2A] mb-4">
                                 Beri skor 1-5 untuk kriteria berikut untuk menentukan makananmu:
                             </p>

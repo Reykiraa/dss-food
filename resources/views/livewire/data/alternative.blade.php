@@ -19,8 +19,8 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
 
     public bool $showAddEditModal = false;
     public bool $showDeleteModal = false;
-    public ?int $editingAlternativeId = null;
-    public ?int $deletingAlternativeId = null;
+    public ?string $editingAlternativeId = null;
+    public ?string $deletingAlternativeId = null;
 
     public string $alternativeLabel = '';
     public array $alternativeValues = [];
@@ -80,7 +80,7 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
         $this->showAddEditModal = true;
     }
 
-    public function openEditModal(int $id): void
+    public function openEditModal(string $id): void
     {
         $alternative = Alternatives::with(['evaluations.criteria'])->find($id);
         if ($alternative) {
@@ -124,8 +124,8 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
                     $criteriaId = $this->criteriaMap[$criterionCode];
                     AlternativesEvaluations::updateOrCreate(
                         [
-                            'alternative_id' => $alternative->id,
-                            'criteria_id' => $criteriaId,
+                            'alternative_code' => $alternative->code,
+                            'criteria_code' => $criteriaId,
                         ],
                         [
                             'value' => $this->alternativeValues[$criterionCode],
@@ -144,8 +144,8 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
             foreach ($this->criteria as $criterionCode) {
                 $criteriaId = $this->criteriaMap[$criterionCode];
                 AlternativesEvaluations::create([
-                    'alternative_id' => $newAlternative->id,
-                    'criteria_id' => $criteriaId,
+                    'alternative_code' => $newAlternative->code,
+                    'criteria_code' => $criteriaId,
                     'value' => $this->alternativeValues[$criterionCode],
                 ]);
             }
@@ -156,7 +156,7 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
         $this->loadAlternatives();
     }
 
-    public function openDeleteModal(int $id): void
+    public function openDeleteModal(string $id): void
     {
         $this->deletingAlternativeId = $id;
         $this->showDeleteModal = true;
@@ -174,7 +174,7 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
                 session()->flash('message', 'Alternatif berhasil dihapus.');
             } catch (\Exception $e) {
                 session()->flash('error', 'Gagal menghapus alternatif: ' . $e->getMessage());
-                \Log::error('Failed to delete alternative: ' . $e->getMessage(), ['alternative_id' => $this->deletingAlternativeId]);
+                \Log::error('Failed to delete alternative: ' . $e->getMessage(), ['alternative_code' => $this->deletingAlternativeId]);
             }
         } else {
             session()->flash('error', 'Alternatif tidak ditemukan untuk dihapus.');
@@ -274,7 +274,7 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
                         </thead>
                         <tbody class="bg-white divide-y divide-[#EAE0D5]">
                             @forelse ($alternativesData as $index => $alternative)
-                            <tr wire:key="alternative-{{ $alternative->id }}" class="{{ $index % 2 == 0 ? 'bg-white' : 'bg-[#F9F5F0]' }}">
+                            <tr wire:key="alternative-{{ $alternative->code }}" class="{{ $index % 2 == 0 ? 'bg-white' : 'bg-[#F9F5F0]' }}">
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-[#5C4033]">{{ $loop->iteration }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#5C4033]">{{ $alternative->label }}</td>
                                 @foreach ($criteriaHeaders as $criterion)
@@ -283,7 +283,7 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
                                 </td>
                                 @endforeach
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                    <button wire:click="openEditModal({{ $alternative->id }})"
+                                    <button wire:click="openEditModal('{{ $alternative->code }}')"
                                         class="text-[#7A4C3C] hover:text-[#4A2C2A] mr-2">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline" viewBox="0 0 20 20" fill="currentColor">
                                             <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" />
@@ -291,7 +291,7 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
                                         </svg>
                                         Edit
                                     </button>
-                                    <button wire:click="openDeleteModal({{ $alternative->id }})"
+                                    <button wire:click="openDeleteModal('{{ $alternative->code }}')"
                                         class="text-red-600 hover:text-red-800">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline" viewBox="0 0 20 20" fill="currentColor">
                                             <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />

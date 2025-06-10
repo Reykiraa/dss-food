@@ -12,12 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('user_criteria_overrides', function (Blueprint $table) {
-            $table->foreignId('criteria_id')->constrained('criterias', 'id');
+            $table->foreignId('criteria_code')->constrained('criterias', 'code');
             $table->foreignId('user_id')->constrained('users', 'id');
             $table->float('weight');
             $table->timestamps();
             
-            $table->primary(['criteria_id','user_id']);
+            $table->primary(['criteria_code','user_id']);
         });
     }
 

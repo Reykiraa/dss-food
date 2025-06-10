@@ -12,20 +12,20 @@ class AlternativesEvaluations extends Model
     protected $table = 'alternatives_evaluations';
 
     protected $fillable = [
-        'alternative_id',
-        'criteria_id',
+        'alternative_code',
+        'criteria_code',
         'value',
     ];
 
     // Relasi ke model Alternatives
     public function alternative()
     {
-        return $this->belongsTo(Alternatives::class, 'alternative_id', 'id');
+        return $this->belongsTo(Alternatives::class, 'alternative_code', 'code');
     }
 
     // Relasi ke model Criteria
     public function criteria()
     {
-        return $this->belongsTo(Criteria::class, 'criteria_id', 'id');
+        return $this->belongsTo(Criteria::class, 'criteria_code', 'code');
     }
 }

@@ -10,6 +10,8 @@ class Criteria extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'code';
+    protected $keyType = 'string';
     protected $table = 'criterias';
 
     protected $fillable = [
@@ -21,6 +23,6 @@ class Criteria extends Model
 
     public function evaluations(): HasMany
     {
-        return $this->hasMany(AlternativesEvaluations::class, 'criteria_id', 'id');
+        return $this->hasMany(AlternativesEvaluations::class, 'criteria_code', 'code');
     }
 }

@@ -9,11 +9,13 @@ class Alternatives extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'code';
+    protected $keyType = 'string';
     protected $table = 'alternatives';
-    protected $fillable = ['label'];
+    protected $fillable = ['code', 'label'];
 
     public function evaluations()
     {
-        return $this->hasMany(AlternativesEvaluations::class, 'alternative_id', 'id');
+        return $this->hasMany(AlternativesEvaluations::class, 'alternative_code', 'code');
     }
 }
