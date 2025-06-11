@@ -29,7 +29,7 @@ class AlternativesEvaluations extends Model
         return $this->belongsTo(Criteria::class, 'criteria_code', 'code');
     }
 
-    public function normalizeWeighted()
+    public function normalizeWeighted(mixed $weight = null)
     {
         $criteria = $this->criteria()->first();
 
@@ -48,6 +48,6 @@ class AlternativesEvaluations extends Model
             $sum = self::where('criteria_code', '=', $this->criteria_code)->sum('value') + self::where('criteria_code', '=', $this->criteria_code)->max('value');
         }
 
-        return $value / $sum * $criteria->weight;
+        return $value / $sum * ($weight != null ? $weight : $criteria->weight);
     }
 }

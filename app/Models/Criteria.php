@@ -26,7 +26,7 @@ class Criteria extends Model
         return $this->hasMany(AlternativesEvaluations::class, 'criteria_code', 'code');
     }
 
-    public static function getOptimalRow() {
+    public static function getOptimalRow(?array $weight_override = null) {
         $criterias = self::all();
         $values = [];
 
@@ -48,7 +48,12 @@ class Criteria extends Model
             }
 
             if ($bestEvaluation != null) {
-                $values[$criteria->code] = $bestEvaluation->normalizeWeighted();
+                if ($weight_override != null && isset($weight_override[$criteria->code])) {
+                    $values[$criteria->code] = $bestEvaluation->normalizeWeighted($weight_override[$criteria->code]);
+                }
+                else {
+                    $values[$criteria->code] = $bestEvaluation->normalizeWeighted();
+                }
             }
         }
 

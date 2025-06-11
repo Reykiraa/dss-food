@@ -19,10 +19,10 @@ class Alternatives extends Model
         return $this->hasMany(AlternativesEvaluations::class, 'alternative_code', 'code');
     }
 
-    public static function getNormalizedWeightedDecisionMatrix()
+    public static function getNormalizedWeightedDecisionMatrix(?array $weight_override = null)
     {
         $decisionMatrix = [
-            'A0' => Criteria::getOptimalRow() // Optimal value untuk setiap kriteria
+            'A0' => Criteria::getOptimalRow($weight_override) // Optimal value untuk setiap kriteria
         ];
         $alternatives = Alternatives::all();
 
@@ -32,7 +32,13 @@ class Alternatives extends Model
 
             foreach ($evaluations as $evaluation) {
                 $evaluationCriteria = $evaluation->criteria()->first();
-                $evaluationResult = $evaluation->normalizeWeighted();
+
+                if ($weight_override != null && isset($weight_override[$evaluationCriteria->code])) {
+                    $evaluationResult = $evaluation->normalizeWeighted($weight_override[$evaluationCriteria->code]);
+                } else {
+                    $evaluationResult = $evaluation->normalizeWeighted();
+                }
+
                 $normalizedEvaluations[$evaluationCriteria->code] = $evaluationResult;
             }
 

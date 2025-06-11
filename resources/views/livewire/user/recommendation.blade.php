@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Alternatives;
+use App\Models\AlternativesEvaluations;
 
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Rule;
@@ -44,29 +45,51 @@ new #[Layout('components.layouts.app')] #[Title("Rekomendasi")] class extends Co
     {
         if ($this->mode == "global") {
             $decisionMatrix = Alternatives::getNormalizedWeightedDecisionMatrix();
-            $optimalityFunctionS = [];
-            foreach ($decisionMatrix as $key => $value) {
-                $optimalityFunctionS[$key] = array_sum($value);
-            }
-
-            $utilityDegreeK = [];
-            foreach($optimalityFunctionS as $i=>$si){
-                if($i != 'A0') {
-                    $utilityDegreeK[$i] = $si / $optimalityFunctionS['A0'];
-                }
-            }
-            arsort($utilityDegreeK);
-            $this->result = array_map(fn ($key, $vScore) => [
-                'score' => $vScore,
-                'alternative' => Alternatives::where('code', '=', $key)->first()
-            ], 
-            array_keys($utilityDegreeK),
-            array_values($utilityDegreeK));
-            return;
         } else {
             // First, validate the input
             $this->validate();
+            
+            $scaled_benefit_sum = $this->rasa + $this->porsi + $this->gizi + $this->kebersihan;
+
+            $hargaTotalNormalized = AlternativesEvaluations::where('criteria_code', '=', 'C1')
+                ->get('value')
+                ->map(fn($v) => 1 / $v['value'])
+                ->sum();
+            $waktuTotalNormalized = AlternativesEvaluations::where('criteria_code', '=', 'C2')
+                ->get('value')
+                ->map(fn($v) => 1 / $v['value'])
+                ->sum();
+            
+            $new_weights = [
+                'C1' => (1 / $this->estimasi_pembelian) / $hargaTotalNormalized,
+                'C2' => (1 / $this->waktu_maksimal) / $waktuTotalNormalized,
+                'C3' => $this->rasa / $scaled_benefit_sum,
+                'C4' => $this->porsi / $scaled_benefit_sum,
+                'C5' => $this->gizi / $scaled_benefit_sum,
+                'C6' => $this->kebersihan / $scaled_benefit_sum,
+            ];
+
+            $decisionMatrix = Alternatives::getNormalizedWeightedDecisionMatrix($new_weights);
         }
+
+        $optimalityFunctionS = [];
+        foreach ($decisionMatrix as $key => $value) {
+            $optimalityFunctionS[$key] = array_sum($value);
+        }
+
+        $utilityDegreeK = [];
+        foreach($optimalityFunctionS as $i=>$si){
+            if($i != 'A0') {
+                $utilityDegreeK[$i] = $si / $optimalityFunctionS['A0'];
+            }
+        }
+        arsort($utilityDegreeK);
+        $this->result = array_map(fn ($key, $vScore) => [
+            'score' => $vScore,
+            'alternative' => Alternatives::where('code', '=', $key)->first()
+        ], 
+        array_keys($utilityDegreeK),
+        array_values($utilityDegreeK));
     }
 }; ?>
 
