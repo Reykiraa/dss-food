@@ -119,9 +119,9 @@
                                 <img :src="recommendedFood ? recommendedFood.image : ''" alt="" class="w-48 h-48 rounded-full object-cover shadow-md mb-4">
                                 <h2 class="text-2xl font-semibold text-[#4A2C2A] mb-2" x-text="recommendedFood ? recommendedFood.name : 'Makanan Rekomendasi'"></h2>
                                 <p class="text-center text-[#5C4033] mb-4">Menu ini dipilih berdasarkan data kriteria yang kamu isi sebelumnya, selamat makan siang ya!</p>
-                                <button @click="showRecommendation = false" class="bg-[#7A4C3C] hover:bg-[#6A3C2C] text-white font-bold py-3 px-6 rounded-full focus:outline-none focus:shadow-outline transition ease-in-out duration-150">
-                                    Oke, Terima Kasih!
-                                </button>
+                                <a href="{{ route('recomendation') }}" class="bg-[#7A4C3C] hover:bg-[#6A3C2C] text-white font-bold py-3 px-6 rounded-full focus:outline-none focus:shadow-outline transition ease-in-out duration-150">
+                                    Lihat ranking
+                                </a>
                             </div>
                         </div>
                     </div>

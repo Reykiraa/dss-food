@@ -23,6 +23,11 @@ Route::middleware(['auth'])->group(function () {
         return view('user-input');
     })->name('user.input');
 
+    // Route baru untuk halaman rekomendasi
+    Route::get('/recomendation', function () {
+        return view('recomendation');
+    })->name('recomendation');
+
     Route::group(['prefix'=> 'data'], function () {
         Volt::route('criterias', 'data.criteria')
             ->name('data.criteria');
