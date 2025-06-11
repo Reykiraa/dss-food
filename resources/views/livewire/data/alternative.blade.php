@@ -23,6 +23,7 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
     public ?string $deletingAlternativeId = null;
 
     public string $alternativeLabel = '';
+    public string $alternativeCode = '';
     public array $alternativeValues = [];
 
     public function mount(): void
@@ -104,6 +105,7 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
     {
         $rules = [
             'alternativeLabel' => 'required|string|min:3',
+            'alternativeCode' => 'required|string|min:2',
             'alternativeValues.C1' => 'required|numeric|min:0',
             'alternativeValues.C2' => 'required|numeric|min:0',
             'alternativeValues.C3' => 'required|numeric|min:1|max:5',
@@ -111,6 +113,10 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
             'alternativeValues.C5' => 'required|numeric|min:1|max:5',
             'alternativeValues.C6' => 'required|numeric|min:1|max:5',
         ];
+
+        if ($this->editingAlternativeId == null) {
+            $rules['alternativeCode'] .= '|unique:alternatives,code';
+        }
 
         $this->validate($rules);
 
@@ -121,11 +127,10 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
                 $alternative->save();
 
                 foreach ($this->criteria as $criterionCode) {
-                    $criteriaId = $this->criteriaMap[$criterionCode];
                     AlternativesEvaluations::updateOrCreate(
                         [
                             'alternative_code' => $alternative->code,
-                            'criteria_code' => $criteriaId,
+                            'criteria_code' => $criterionCode,
                         ],
                         [
                             'value' => $this->alternativeValues[$criterionCode],
@@ -139,13 +144,13 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
         } else {
             $newAlternative = Alternatives::create([
                 'label' => $this->alternativeLabel,
+                'code' => $this->alternativeCode
             ]);
 
             foreach ($this->criteria as $criterionCode) {
-                $criteriaId = $this->criteriaMap[$criterionCode];
-                AlternativesEvaluations::create([
-                    'alternative_code' => $newAlternative->code,
-                    'criteria_code' => $criteriaId,
+                AlternativesEvaluations::create(attributes: [
+                    'alternative_code' => $this->alternativeCode,
+                    'criteria_code' => $criterionCode,
                     'value' => $this->alternativeValues[$criterionCode],
                 ]);
             }
@@ -196,6 +201,9 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
         $messages = [
             'alternativeLabel.required' => 'Nama alternatif tidak boleh kosong.',
             'alternativeLabel.min' => 'Nama alternatif minimal 3 karakter.',
+            'alternativeCode.required' => 'Kode alternatif tidak boleh kosong.',
+            'alternativeCode.min' => 'Kode alternatif minimal 2 karakter.',
+            'alternativeCode.unique' => 'Kode alternatif harus unik.',
         ];
         foreach ($this->criteria as $crit) {
             $label = $this->criteriaLabels[$crit] ?? $crit;
@@ -254,7 +262,7 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
                             <tr>
                                 <th scope="col"
                                     class="px-6 py-3 text-left text-xs font-medium text-[#4A2C2A] uppercase tracking-wider">
-                                    No
+                                    Kode
                                 </th>
                                 <th scope="col"
                                     class="px-6 py-3 text-left text-xs font-medium text-[#4A2C2A] uppercase tracking-wider">
@@ -275,7 +283,7 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
                         <tbody class="bg-white divide-y divide-[#EAE0D5]">
                             @forelse ($alternativesData as $index => $alternative)
                             <tr wire:key="alternative-{{ $alternative->code }}" class="{{ $index % 2 == 0 ? 'bg-white' : 'bg-[#F9F5F0]' }}">
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-[#5C4033]">{{ $loop->iteration }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-[#5C4033]">{{ $alternative->code }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#5C4033]">{{ $alternative->label }}</td>
                                 @foreach ($criteriaHeaders as $criterion)
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-[#5C4033]">
@@ -335,6 +343,14 @@ new #[Layout('components.layouts.app')] #[Title("Master Data Alternatif")] class
                                             class="mt-1 block w-full py-2 px-3 border border-[#DED8D0] rounded-md shadow-sm focus:outline-none focus:ring-[#7A4C3C] focus:border-[#7A4C3C] sm:text-sm text-[#5C4033] placeholder-[#A0937D]"
                                             placeholder="Contoh: Ayam Geprek">
                                         @error('alternativeLabel') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
+                                    </div>
+
+                                    <div>
+                                        <label for="alternativeCode" class="block text-sm font-medium text-[#5C4033]">Kode Alternatif</label>
+                                        <input type="text" wire:model.defer="alternativeCode" id="alternativeCode"
+                                            class="mt-1 block w-full py-2 px-3 border border-[#DED8D0] rounded-md shadow-sm focus:outline-none focus:ring-[#7A4C3C] focus:border-[#7A4C3C] sm:text-sm text-[#5C4033] placeholder-[#A0937D]"
+                                            placeholder="Contoh: A6">
+                                        @error('alternativeCode') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
                                     </div>
 
                                     @foreach ($criteria as $criterionCode)

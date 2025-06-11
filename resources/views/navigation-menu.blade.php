@@ -15,7 +15,7 @@
                     <x-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
-                    <x-nav-link href="{{ route('user.input') }}" :active="request()->routeIs('user.input')">
+                    <x-nav-link href="{{ route('user.recommendation') }}" wire:navigate :active="request()->routeIs('user.recommendation')">
                         {{ __('Rekomendasi') }}
                     </x-nav-link>
                 </div>
@@ -158,6 +158,9 @@
             <x-responsive-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+            <x-responsive-nav-link href="{{ route('user.recommendation') }}" wire:navigate :active="request()->routeIs('user.recommendation')">
+                {{ __('Rekomendasi') }}
+            </x-responsive-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->
@@ -186,6 +189,13 @@
                         {{ __('API Tokens') }}
                     </x-responsive-nav-link>
                 @endif
+
+                <x-responsive-nav-link wire:navigate href="{{ route('data.criteria') }}" :active="request()->routeIs('data.criteria')">
+                    {{ __('Criteria') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link wire:navigate href="{{ route('data.alternative') }}" :active="request()->routeIs('data.alternative')">
+                    {{ __('Alternative') }}
+                </x-responsive-nav-link>
 
                 <!-- Authentication -->
                 <form method="POST" action="{{ route('logout') }}" x-data>

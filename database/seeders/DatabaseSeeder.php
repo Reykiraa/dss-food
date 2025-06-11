@@ -74,128 +74,128 @@ class DatabaseSeeder extends Seeder
             [
                 'alternative_code' => "A1",
                 'criteria_code' => "C1",
-                'value' => 0.236006051
+                'value' => 15000
             ],
             [
                 'alternative_code' => "A1",
                 'criteria_code' => "C2",
-                'value' => 0.210526316
+                'value' => 15
             ],
             [
                 'alternative_code' => "A1",
                 'criteria_code' => "C3",
-                'value' => 0.061497326
+                'value' => 4.6
             ],
             [
                 'alternative_code' => "A1",
                 'criteria_code' => "C4",
-                'value' => 0.045220588
+                'value' => 4.1
             ],
             [
                 'alternative_code' => "A1",
                 'criteria_code' => "C5",
-                'value' => 0.076893502
+                'value' => 4
             ],
             [
                 'alternative_code' => "A1",
                 'criteria_code' => "C6",
-                'value' => 0.079312624
+                'value' => 4.8
             ],
         ]);
         DB::table('alternatives_evaluations')->insert([
             [
                 'alternative_code' => "A2",
                 'criteria_code' => "C1",
-                'value' => 0.272314675
+                'value' => 13000
             ],
             [
                 'alternative_code' => "A2",
                 'criteria_code' => "C2",
-                'value' => 0.157894737
+                'value' => 20
             ],
             [
                 'alternative_code' => "A2",
                 'criteria_code' => "C3",
-                'value' => 0.056149733
+                'value' => 4.2
             ],
             [
                 'alternative_code' => "A2",
                 'criteria_code' => "C4",
-                'value' => 0.041911765
+                'value' => 3.8
             ],
             [
                 'alternative_code' => "A2",
                 'criteria_code' => "C5",
-                'value' => 0.067281815
+                'value' => 3.5
             ],
             [
                 'alternative_code' => "A2",
                 'criteria_code' => "C6",
-                'value' => 0.071050892
+                'value' => 4.3
             ],
         ]);
         DB::table('alternatives_evaluations')->insert([
             [
                 'alternative_code' => "A3",
                 'criteria_code' => "C1",
-                'value' => 0.19667171
+                'value' => 18000
             ],
             [
                 'alternative_code' => "A3",
                 'criteria_code' => "C2",
-                'value' => 0.315789474
+                'value' => 10
             ],
             [
                 'alternative_code' => "A3",
                 'criteria_code' => "C3",
-                'value' => 0.053475936
+                'value' => 4
             ],
             [
                 'alternative_code' => "A3",
                 'criteria_code' => "C4",
-                'value' => 0.043014706
+                'value' => 3.9
             ],
             [
                 'alternative_code' => "A3",
                 'criteria_code' => "C5",
-                'value' => 0.07112649
+                'value' => 3.7
             ],
             [
                 'alternative_code' => "A3",
                 'criteria_code' => "C6",
-                'value' => 0.0677462
+                'value' => 4.1
             ],
         ]);
         DB::table('alternatives_evaluations')->insert([
             [
                 'alternative_code' => "A4",
                 'criteria_code' => "C1",
-                'value' => 0.295007564
+                'value' => 12000
             ],
             [
                 'alternative_code' => "A4",
                 'criteria_code' => "C2",
-                'value' => 0.315789474
+                'value' => 10
             ],
             [
                 'alternative_code' => "A4",
                 'criteria_code' => "C3",
-                'value' => 0.064171123
+                'value' => 4.8
             ],
             [
                 'alternative_code' => "A4",
                 'criteria_code' => "C4",
-                'value' => 0.046323529
+                'value' => 4.2
             ],
             [
                 'alternative_code' => "A4",
                 'criteria_code' => "C5",
-                'value' => 0.07881584
+                'value' => 4.1
             ],
             [
                 'alternative_code' => "A4",
                 'criteria_code' => "C6",
-                'value' => 0.076007931
+                'value' => 4.6
             ],
         ]);
     }

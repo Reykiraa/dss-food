@@ -17,7 +17,7 @@
                             <p class="text-xl mb-8 max-w-2xl drop-shadow-md">
                                 Dapatkan rekomendasi makanan terbaik yang paling cocok dengan selera dan kriteria Anda!
                             </p>
-                            <a href="{{ route('user.input') }}"
+                            <a href="{{ route('user.recommendation') }}"
                                 class="inline-block bg-[#A95500] hover:bg-[white] text-white hover:text-[#A95500] font-semibold px-8 py-4 rounded-lg shadow-md text-lg transition duration-300 ease-in-out transform hover:scale-105">
                                 Mulai Rekomendasikan Makananmu Sekarang →
                             </a>

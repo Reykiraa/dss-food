@@ -28,4 +28,26 @@ class AlternativesEvaluations extends Model
     {
         return $this->belongsTo(Criteria::class, 'criteria_code', 'code');
     }
+
+    public function normalizeWeighted()
+    {
+        $criteria = $this->criteria()->first();
+
+        if ($criteria->attribute == "cost") {
+            $value = 1 / $this->value;
+            $values = self::where('criteria_code', '=', $this->criteria_code)
+                ->get('value')
+                ->map(fn($v) => 1 / $v['value']);
+
+            // untuk sum cost + optimal value
+            $sum = $values->sum() + $values->max();
+        } else {
+            $value = $this->value;
+
+            // untuk sum benefit + optimal value
+            $sum = self::where('criteria_code', '=', $this->criteria_code)->sum('value') + self::where('criteria_code', '=', $this->criteria_code)->max('value');
+        }
+
+        return $value / $sum * $criteria->weight;
+    }
 }

@@ -18,4 +18,27 @@ class Alternatives extends Model
     {
         return $this->hasMany(AlternativesEvaluations::class, 'alternative_code', 'code');
     }
+
+    public static function getNormalizedWeightedDecisionMatrix()
+    {
+        $decisionMatrix = [
+            'A0' => Criteria::getOptimalRow() // Optimal value untuk setiap kriteria
+        ];
+        $alternatives = Alternatives::all();
+
+        foreach ($alternatives as $alternative) {
+            $evaluations = $alternative->evaluations()->get();
+            $normalizedEvaluations = [];
+
+            foreach ($evaluations as $evaluation) {
+                $evaluationCriteria = $evaluation->criteria()->first();
+                $evaluationResult = $evaluation->normalizeWeighted();
+                $normalizedEvaluations[$evaluationCriteria->code] = $evaluationResult;
+            }
+
+            $decisionMatrix[$alternative->code] = $normalizedEvaluations;
+        }
+
+        return $decisionMatrix;
+    }
 }

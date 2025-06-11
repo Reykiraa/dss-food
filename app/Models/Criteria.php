@@ -25,4 +25,33 @@ class Criteria extends Model
     {
         return $this->hasMany(AlternativesEvaluations::class, 'criteria_code', 'code');
     }
+
+    public static function getOptimalRow() {
+        $criterias = self::all();
+        $values = [];
+
+        foreach ($criterias as $criteria) {
+            $evaluations = $criteria->evaluations()->get();
+            $bestEvaluation = null;
+
+            foreach ($evaluations as $evaluation) {
+                if ($bestEvaluation == null) {
+                    $bestEvaluation = $evaluation;
+                }
+                if ($criteria->attribute == "cost") {
+                    if ($bestEvaluation->value > $evaluation->value) {
+                        $bestEvaluation = $evaluation;
+                    }
+                } else if ($bestEvaluation->value < $evaluation->value) {
+                        $bestEvaluation = $evaluation;
+                }
+            }
+
+            if ($bestEvaluation != null) {
+                $values[$criteria->code] = $bestEvaluation->normalizeWeighted();
+            }
+        }
+
+        return $values;
+    }
 }
