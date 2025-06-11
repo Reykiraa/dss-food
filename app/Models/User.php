@@ -68,4 +68,14 @@ class User extends Authenticatable
     public function initials() {
         return "UA";
     }
+
+    public function isAdmin() {
+        $adminEmails = [
+            'muhamad.rafi.abdurachman.putra.tik23@stu.pnj.ac.id',
+            'amir.hamzah.tik23@stu.pnj.ac.id',
+            'reynaldi.chandra.kirana.tik23@stu.pnj.ac.id'
+        ];
+
+        return in_array($this->email, $adminEmails);
+    }
 }

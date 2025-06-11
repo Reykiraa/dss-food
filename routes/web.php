@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\IsAdmin;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -26,7 +27,7 @@ Route::middleware(['auth'])->group(function () {
         return view('recomendation');
     })->name('recomendation');
 
-    Route::group(['prefix'=> 'data'], function () {
+    Route::middleware([IsAdmin::class])->prefix('data')->group(function () {
         Volt::route('criterias', 'data.criteria')
             ->name('data.criteria');
         Volt::route('alternatives', 'data.alternative')

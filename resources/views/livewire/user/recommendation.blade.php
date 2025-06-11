@@ -87,9 +87,7 @@ new #[Layout('components.layouts.app')] #[Title("Rekomendasi")] class extends Co
         $this->result = array_map(fn ($key, $vScore) => [
             'score' => $vScore,
             'alternative' => Alternatives::where('code', '=', $key)->first()
-        ], 
-        array_keys($utilityDegreeK),
-        array_values($utilityDegreeK));
+        ],  array_keys($utilityDegreeK), array_values($utilityDegreeK));
     }
 }; ?>
 
